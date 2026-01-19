@@ -1,0 +1,68 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="grid">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2>Announcements</h2>
+            <div>
+                <a href="?sort=newest" class="btn-sort {% if current_sort == 'newest' %}active{% else %}inactive{% endif %}">Newest</a>
+                <a href="?sort=oldest" class="btn-sort {% if current_sort == 'oldest' %}active{% else %}inactive{% endif %}">Oldest</a>
+            </div>
+        </div>
+        {% if announcements %}
+            {% for a in announcements %}
+                <div style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                    <h3>{{ a.title }} {% if a.urgency %}<span class="badge badge-{{ a.urgency }}">{{ a.get_urgency_display }}</span>{% endif %}</h3>
+                    <div style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">
+                        <strong>Date:</strong> {{ a.date|date:"F d, Y" }} <br>
+                        <strong>Time:</strong> {{ a.date|date:"h:i A" }} <br>
+                        <strong>Department:</strong> {{ a.department.name }}
+                    </div>
+                    {% if a.image %}
+                        <button id="btn-img-ann-{{ a.id }}" onclick="toggleImage('img-ann-{{ a.id }}')" class="image-toggle-btn">Show Image</button>
+                        <div id="img-ann-{{ a.id }}" style="display: none;" class="post-image-container">
+                            <img src="{{ a.image.url }}" alt="{{ a.title }}" style="max-width: 100% !important;">
+                        </div>
+                    {% endif %}
+                    <p>{{ a.content|linebreaks }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No announcements yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2>Events</h2>
+            <div>
+                <a href="?sort=newest" class="btn-sort {% if current_sort == 'newest' %}active{% else %}inactive{% endif %}">Newest</a>
+                <a href="?sort=oldest" class="btn-sort {% if current_sort == 'oldest' %}active{% else %}inactive{% endif %}">Oldest</a>
+            </div>
+        </div>
+        {% if events %}
+            {% for e in events %}
+                <div style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.1);">
+                    <h3>{{ e.title }}</h3>
+                    <p><strong>Date:</strong> {{ e.date|date:"F d, Y" }}</p>
+                    {% if e.time %}
+                        <p><strong>Time:</strong> {{ e.time|time:"h:i A" }}</p>
+                    {% endif %}
+                    <p><strong>Venue:</strong> {{ e.venue }}</p>
+                    <p><strong>Type:</strong> {{ e.get_eventtype_display }}</p>
+                    <p><strong>Department:</strong> {{ e.department.name }}</p>
+                    {% if e.image %}
+                        <button id="btn-img-evt-{{ e.id }}" onclick="toggleImage('img-evt-{{ e.id }}')" class="image-toggle-btn">Show Image</button>
+                        <div id="img-evt-{{ e.id }}" style="display: none;" class="post-image-container">
+                            <img src="{{ e.image.url }}" alt="{{ e.title }}" style="max-width: 100% !important;">
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No upcoming events.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

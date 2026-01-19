@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Uni Portal{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=2">
+    <link rel="icon" type="image/png" href="{% static 'core/favicon.png' %}">
+    
+</head>
+<body>
+
+<nav>
+    <a href="{% url 'home' %}" class="brand">CvSU Portal</a>
+    <ul>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'departments' %}">Departments</a></li>
+        <li><a href="{% url 'services' %}">Services</a></li>
+        <li><a href="{% url 'feedback' %}">Complaints</a></li>
+        {% if user.is_authenticated %}
+            <li><a href="{% url 'profile' %}">My Profile</a></li>
+            {% if user.is_staff %}
+                {% if user.profile.department %}
+                    <li><a href="{% url 'department_detail' user.profile.department.pk %}" style="color: var(--secondary);">My Department</a></li>
+                {% endif %}
+            {% endif %}
+            <li>
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" style="background:none; border:none; color:white; font:inherit; cursor:pointer; font-weight:500;">Logout</button>
+                </form>
+            </li>
+        {% else %}
+            <li><a href="{% url 'login' %}">Admin Login</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<div class="container">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</div>
+
+<footer>
+    <p>&copy; 2026 University Portal. Designed with care.</p>
+</footer>
+
+    <script>
+        function toggleImage(id) {
+            var x = document.getElementById(id);
+            var btn = document.getElementById('btn-' + id);
+            if (x.style.display === "none") {
+                x.style.display = "block"; // Use block to match proper CSS updates
+                btn.innerHTML = "Hide Image";
+            } else {
+                x.style.display = "none";
+                btn.innerHTML = "Show Image";
+            }
+        }
+    </script>
+</body>
+</html>

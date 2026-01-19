@@ -1,0 +1,9 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <h2>Information</h2>
+    <p style="font-size: 1.2rem;">{{ message }}</p>
+    <a href="{% url 'home' %}" class="btn" style="margin-top: 1rem;">Back to Home</a>
+</div>
+{% endblock %}

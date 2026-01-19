@@ -1,0 +1,19 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>University Departments</h2>
+    {% if departments %}
+        <div class="grid">
+            {% for d in departments %}
+                <div style="background: rgba(255,255,255,0.5); padding: 1.5rem; border-radius: 8px;">
+                    <h3><a href="{% url 'department_detail' d.pk %}" style="text-decoration: none; color: inherit;">{{ d.name }}</a></h3>
+                    <p>{{ d.description }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No departments found.</p>
+    {% endif %}
+</div>
+{% endblock %}

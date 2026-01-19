@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>My Profile</h2>
+    <div style="display: flex; align-items: start; gap: 2rem;">
+        {% if user_obj.profile.avatar %}
+            <img src="{{ user_obj.profile.avatar.url }}" alt="Avatar" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+        {% else %}
+             <div style="width: 150px; height: 150px; border-radius: 50%; background: #ddd; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #fff;">
+                 {{ user_obj.username|first|upper }}
+             </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" style="flex: 1;">
+            {% csrf_token %}
+            <div class="grid">
+                <div>
+                    <h3>User Info</h3>
+                    {% if not user.is_staff %}
+                    <div class="form-group">
+                        <label>First Name</label>
+                        {{ u_form.first_name }}
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        {{ u_form.last_name }}
+                    </div>
+                    {% endif %}
+                    <div class="form-group">
+                        <label>Email</label>
+                        {{ u_form.email }}
+                    </div>
+                </div>
+                <div>
+                    <h3>Profile Details</h3>
+                    {% if not user.is_staff %}
+                    <div class="form-group">
+                        <label>Phone</label>
+                        {{ p_form.phone }}
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        {{ p_form.address }}
+                    </div>
+                    {% endif %}
+                     <div class="form-group">
+                        <label>Avatar</label>
+                        {{ p_form.avatar }}
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn" style="margin-top: 1rem;">Update Profile</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

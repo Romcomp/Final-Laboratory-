@@ -1,0 +1,80 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card">
+    {% if user.is_staff %}
+        <h2>Student Complaints</h2>
+        <p>Review complaints submitted by students.</p>
+
+        <div style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{% url 'feedback' %}" class="btn" style="padding: 0.5rem 1rem; font-size: 0.9rem; background-color: {% if not selected_dept_id %}var(--primary){% else %}#e5e7eb{% endif %}; color: {% if not selected_dept_id %}white{% else %}#374151{% endif %}; box-shadow: none; border: 1px solid #d1d5db;">All</a>
+            {% for dept in departments %}
+                <a href="{% url 'feedback' %}?department_id={{ dept.id }}" class="btn" style="padding: 0.5rem 1rem; font-size: 0.9rem; background-color: {% if selected_dept_id == dept.id %}var(--primary){% else %}#e5e7eb{% endif %}; color: {% if selected_dept_id == dept.id %}white{% else %}#374151{% endif %}; box-shadow: none; border: 1px solid #d1d5db;">{{ dept.name }}</a>
+            {% endfor %}
+        </div>
+        
+        {% if feedbacks %}
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Sender</th>
+                            <th>Email</th>
+                            <th>Message</th>
+                            <th>Submitted At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in feedbacks %}
+                        <tr>
+                            <td>{{ f.department.name|default:"General" }}</td>
+                            <td>{{ f.sender_name }}</td>
+                            <td>{{ f.email }}</td>
+                            <td>{{ f.message|truncatewords:20 }}</td>
+                            <td>{{ f.submitted_at|date:"M d, Y" }}</td>
+                            <td>
+                                <form action="{% url 'delete_feedback' f.pk %}" method="post" style="display:inline;" onsubmit="return confirm('Delete this complaint?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn" style="background-color: #ef4444; padding: 0.5rem 1rem; font-size: 0.8rem;">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No feedback received yet.</p>
+        {% endif %}
+
+    {% else %}
+        <div style="max-width: 600px; margin: 0 auto;">
+            <h2>Submit Complaint</h2>
+            <p>We value your concerns. Please let us know.</p>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Department</label>
+                    {{ form.department }}
+                </div>
+                <div class="form-group">
+                    <label>Name</label>
+                    {{ form.sender_name }}
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    {{ form.email }}
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    {{ form.message }}
+                </div>
+                <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">Submit Complaint</button>
+            </form>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

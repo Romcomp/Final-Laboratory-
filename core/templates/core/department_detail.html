@@ -1,0 +1,94 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ department.name }} - Uni Portal{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+        {% if department.logo %}
+            <img src="{{ department.logo.url }}" alt="{{ department.name }} Logo" style="width: 80px; height: 80px; object-fit: contain;">
+        {% endif %}
+        <div>
+            <h2 style="margin: 0;">{{ department.name }}</h2>
+        </div>
+    </div>
+    <p>{{ department.description }}</p>
+    {% if user.is_staff and user.profile.department == department %}
+        <div style="margin-top: 1rem;">
+            <a href="{% url 'add_event' %}" class="btn" style="padding: 0.5rem 1rem; font-size: 0.8rem; margin-right: 0.5rem;">+ Add Event</a>
+            <a href="{% url 'add_announcement' %}" class="btn" style="padding: 0.5rem 1rem; font-size: 0.8rem; background-color: var(--secondary); color: #1f2937;">+ Add Announcement</a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3>Announcements</h3>
+        <div>
+            <div>
+                <a href="?sort=newest" class="btn-sort {% if current_sort == 'newest' %}active{% else %}inactive{% endif %}">Newest</a>
+                <a href="?sort=oldest" class="btn-sort {% if current_sort == 'oldest' %}active{% else %}inactive{% endif %}">Oldest</a>
+            </div>
+        </div>
+    </div>
+    {% if announcements %}
+        <div class="grid">
+            {% for announcement in announcements %}
+                <div style="background: rgba(255,255,255,0.5); padding: 1.5rem; border-radius: 8px;">
+                    <h4>{{ announcement.title }} {% if announcement.urgency %}<span class="badge badge-{{ announcement.urgency }}">{{ announcement.urgency }}</span>{% endif %}</h4>
+                    <div style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">
+                        <strong>Date:</strong> {{ announcement.date|date:"F d, Y" }} <br>
+                        <strong>Time:</strong> {{ announcement.date|date:"h:i A" }}
+                    </div>
+                    {% if announcement.image %}
+                        <button id="btn-img-ann-{{ announcement.id }}" onclick="toggleImage('img-ann-{{ announcement.id }}')" class="image-toggle-btn">Show Image</button>
+                        <div id="img-ann-{{ announcement.id }}" style="display: none;" class="post-image-container">
+                            <img src="{{ announcement.image.url }}" alt="{{ announcement.title }}" style="max-width: 100% !important;">
+                        </div>
+                    {% endif %}
+                    <p>{{ announcement.content|linebreaks }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No announcements for this department.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3>Upcoming Events</h3>
+        <div>
+            <a href="?sort=newest" class="btn-sort {% if current_sort == 'newest' %}active{% else %}inactive{% endif %}">Newest</a>
+            <a href="?sort=oldest" class="btn-sort {% if current_sort == 'oldest' %}active{% else %}inactive{% endif %}">Oldest</a>
+        </div>
+    </div>
+    {% if events %}
+        <div class="grid">
+            {% for event in events %}
+                <div style="background: rgba(255,255,255,0.5); padding: 1.5rem; border-radius: 8px;">
+                    <h4>{{ event.title }}</h4>
+                    <p><strong>Date:</strong> {{ event.date|date:"F d, Y" }}</p>
+                    {% if event.time %}
+                        <p><strong>Time:</strong> {{ event.time|time:"h:i A" }}</p>
+                    {% endif %}
+                    <p><strong>Venue:</strong> {{ event.venue }}</p>
+                    <span class="badge badge-Low" style="background-color: #e0f2fe; color: #0369a1;">{{ event.get_eventtype_display }}</span>
+                    {% if event.image %}
+                        <button id="btn-img-evt-{{ event.id }}" onclick="toggleImage('img-evt-{{ event.id }}')" class="image-toggle-btn">Show Image</button>
+                        <div id="img-evt-{{ event.id }}" style="display: none;" class="post-image-container">
+                            <img src="{{ event.image.url }}" alt="{{ event.title }}" style="max-width: 100% !important;">
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No upcoming events for this department.</p>
+    {% endif %}
+    
+    <div style="margin-top: 2rem;">
+        <a href="{% url 'departments' %}" class="btn" style="background-color: #6b7280;">Back to Departments</a>
+    </div>
+</div>
+{% endblock %}
